@@ -1,0 +1,19 @@
+* {
+  box-sizing: border-box;
+}
+
+.support-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 27px 54px 28px;
+  background: #f6f6f8;
+  color: #202735;
+  font-family: Inria Sans, sans-serif;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .support-page {
+    padding: 20px 16px;
+  }
+}

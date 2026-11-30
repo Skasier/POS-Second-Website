@@ -1,0 +1,46 @@
+.support-header h1 {
+  margin: 0 0 15px;
+  color: #202735;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.support-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  border-bottom: 1px solid #dfe1e5;
+}
+
+.tab {
+  position: relative;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 12px 0 10px;
+  background: transparent;
+  color: #202735;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab.active {
+  border-bottom-color: #ff4a55;
+  color: #202735;
+}
+
+.ticket-count {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #ff3f4a;
+  color: white;
+  font-size: 10px;
+  line-height: 1;
+}
