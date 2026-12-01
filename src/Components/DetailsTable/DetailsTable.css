@@ -1,0 +1,30 @@
+.details {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.details__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  min-height: 36px;
+  font-size: 11px;
+  background: var(--surface);
+}
+
+.details__row:nth-child(even) {
+  background: #ebebe3;
+}
+
+.details__label {
+  color: var(--muted);
+}
+
+.details__value {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}

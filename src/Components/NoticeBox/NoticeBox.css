@@ -1,0 +1,17 @@
+.notice {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.notice__title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notice p {
+  margin: 6px 0;
+  font-size: 13px;
+}

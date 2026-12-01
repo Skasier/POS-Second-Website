@@ -1,0 +1,23 @@
+.info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 3px solid var(--text);
+  border-radius: 2px;
+  background: #ebebe3;
+}
+
+.info-bar--md {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.info-bar--sm {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.info-bar__aside {
+  color: var(--accent);
+}

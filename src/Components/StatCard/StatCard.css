@@ -1,0 +1,18 @@
+.stat-card {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 4px;
+  background: #111;
+  color: #fff;
+}
+
+.stat-card__value {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.stat-card__label {
+  font-size: 12px;
+}

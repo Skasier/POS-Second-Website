@@ -1,0 +1,61 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+.field--grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.field__label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field__req {
+  color: var(--accent);
+}
+
+.field__hint {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.field__hint--right {
+  text-align: right;
+}
+
+.field__hint--left {
+  text-align: left;
+}
+
+.field__error {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--error);
+}
+
+/* Shared look for inputs, selects and textareas */
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+textarea.form-control {
+  min-height: 90px;
+  resize: vertical;
+}

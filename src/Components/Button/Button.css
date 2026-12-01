@@ -1,0 +1,35 @@
+.btn {
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn--outline {
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  color: var(--text);
+}
+
+.btn--primary {
+  padding: 11px 20px;
+  background: var(--accent);
+  border: 0;
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: var(--accent-dark);
+}
+
+/* Small size, must stay below the variants so it wins */
+.btn--sm {
+  padding: 6px 16px;
+  font-size: 11px;
+}
+
+.btn--outline.btn--sm {
+  padding: 4px 12px;
+  border-width: 1.5px;
+}

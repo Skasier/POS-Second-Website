@@ -1,0 +1,24 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* Dark version of the shared .form-control */
+.filters .form-control {
+  padding: 14px 12px;
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.filters .form-control::placeholder {
+  color: #d0d0c8;
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

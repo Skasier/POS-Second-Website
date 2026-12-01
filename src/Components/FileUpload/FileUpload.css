@@ -1,0 +1,41 @@
+.upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 100px;
+  border: 2px dashed #c9c9bd;
+  border-radius: 4px;
+  background: #fafaf5;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.upload.is-dragging {
+  border-color: var(--accent);
+  background: #fff4f3;
+}
+
+.upload__browse {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.upload__list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.upload__list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}

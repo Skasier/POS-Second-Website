@@ -1,16 +1,33 @@
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f6f6f8;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --bg: #f6f6f0;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --border: #d9d9d4;
+  --accent: #ff4a47;
+  --accent-dark: #e63835;
+  --error: #c62828;
+  --success: #1b6e3c;
 }
 
-html,
-body,
-#root {
-  min-width: 320px;
-  min-height: 100%;
+* {
+  box-sizing: border-box;
+}
+
+body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }

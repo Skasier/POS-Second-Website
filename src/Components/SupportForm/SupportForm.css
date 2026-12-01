@@ -1,0 +1,36 @@
+.support-form__heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.support-form__hint {
+  margin: 2px 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.support-form__req {
+  color: var(--accent);
+}
+
+.support-form__row {
+  display: flex;
+  gap: 10px;
+}
+
+.support-form__notice {
+  margin: 28px 0 56px;
+}
+
+.support-form__actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 640px) {
+  .support-form__row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
