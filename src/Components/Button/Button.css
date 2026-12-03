@@ -23,6 +23,22 @@
   background: var(--accent-dark);
 }
 
+.btn--success {
+  padding: 11px 20px;
+  background: var(--success);
+  border: 0;
+  color: #fff;
+}
+
+.btn--success:hover {
+  filter: brightness(0.92);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* Small size, must stay below the variants so it wins */
 .btn--sm {
   padding: 6px 16px;

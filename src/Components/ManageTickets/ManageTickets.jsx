@@ -32,6 +32,7 @@ export default function ManageTickets({
   ticketMessages,
   onLoadTicketMessages,
   onSendTicketMessage,
+  onUpdateTicketStatus,
 }) {
   const [view, setView] = useState("active");
   const [search, setSearch] = useState("");
@@ -39,6 +40,8 @@ export default function ManageTickets({
   const [range, setRange] = useState("30");
   const [sortDir, setSortDir] = useState("desc");
   const [selectedTicket, setSelectedTicket] = useState(null);
+  const [ticketStatusOverrides, setTicketStatusOverrides] = useState({});
+  const [previousTicketStatuses, setPreviousTicketStatuses] = useState({});
 
   const changeView = (next) => {
     setView(next);
@@ -52,16 +55,53 @@ export default function ManageTickets({
     onOpenTicket?.(ticket);
   };
 
+  const ticketsWithUpdatedStatuses = useMemo(
+    () =>
+      tickets.map((ticket) => {
+        const override = ticketStatusOverrides[ticket.id];
+        if (
+          !override ||
+          (ticket.status !== override.baseStatus && ticket.status !== override.status)
+        ) {
+          return ticket;
+        }
+        return { ...ticket, status: override.status };
+      }),
+    [tickets, ticketStatusOverrides]
+  );
+
+  const updateTicketStatus = async (ticket, nextStatus) => {
+    const currentStatus = ticketsWithUpdatedStatuses.find((item) => item.id === ticket.id)?.status
+      || ticket.status;
+    await onUpdateTicketStatus?.(ticket, nextStatus);
+
+    if (nextStatus === "Resolved" && currentStatus !== "Resolved") {
+      setPreviousTicketStatuses((current) => ({ ...current, [ticket.id]: currentStatus }));
+    }
+    setTicketStatusOverrides((current) => ({
+      ...current,
+      [ticket.id]: {
+        baseStatus: current[ticket.id]?.baseStatus || currentStatus,
+        status: nextStatus,
+      },
+    }));
+  };
+
+  const selectedTicketStatus = selectedTicket
+    ? ticketsWithUpdatedStatuses.find((ticket) => ticket.id === selectedTicket.id)?.status
+      || selectedTicket.status
+    : null;
+
   // Stat cards always count every ticket, not just the filtered ones
-  const resolvedCount = tickets.filter((t) => t.status === "Resolved").length;
-  const awaitingCount = tickets.filter((t) => t.status === "Waiting for you").length;
-  const activeCount = tickets.filter((t) => t.status !== "Resolved").length;
+  const resolvedCount = ticketsWithUpdatedStatuses.filter((t) => t.status === "Resolved").length;
+  const awaitingCount = ticketsWithUpdatedStatuses.filter((t) => t.status === "Waiting for you").length;
+  const activeCount = ticketsWithUpdatedStatuses.filter((t) => t.status !== "Resolved").length;
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase().replace(/^#/, "");
     const cutoff = range === "all" ? null : Date.now() - Number(range) * DAY;
 
-    return tickets
+    return ticketsWithUpdatedStatuses
       .filter((t) => (view === "history" ? t.status === "Resolved" : t.status !== "Resolved"))
       .filter((t) => status === "all" || t.status === status)
       .filter((t) => !q || String(t.id).includes(q) || t.title.toLowerCase().includes(q))
@@ -71,18 +111,26 @@ export default function ManageTickets({
           ? new Date(b.updatedAt) - new Date(a.updatedAt)
           : new Date(a.updatedAt) - new Date(b.updatedAt)
       );
-  }, [tickets, view, status, search, range, sortDir]);
+  }, [ticketsWithUpdatedStatuses, view, status, search, range, sortDir]);
 
   return (
     <section className="manage">
       {selectedTicket ? (
         <TicketConversation
           key={selectedTicket.id}
-          ticket={selectedTicket}
+          ticket={{ ...selectedTicket, status: selectedTicketStatus }}
           messages={ticketMessages?.[selectedTicket.id]}
           onBack={() => setSelectedTicket(null)}
           onLoadMessages={onLoadTicketMessages}
           onSendMessage={onSendTicketMessage}
+          onUpdateTicketStatus={async (nextStatus) => {
+            const currentStatus = selectedTicketStatus;
+            const restoredStatus = previousTicketStatuses[selectedTicket.id] || "In progress";
+            await updateTicketStatus(
+              { ...selectedTicket, status: currentStatus },
+              nextStatus === "Resolved" ? "Resolved" : restoredStatus
+            );
+          }}
         />
       ) : (
         <>

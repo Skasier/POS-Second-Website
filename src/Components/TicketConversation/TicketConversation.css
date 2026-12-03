@@ -45,8 +45,15 @@
   font-size: 12px;
 }
 
-.ticket-conversation__count {
+.ticket-conversation__actions {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.ticket-conversation__count {
+  white-space: nowrap;
   color: var(--muted);
   font-size: 12px;
 }
@@ -109,6 +116,12 @@
   color: var(--error);
 }
 
+.ticket-conversation__resolved {
+  margin: 0 20px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .ticket-conversation__demo {
   color: var(--muted);
 }
@@ -162,6 +175,15 @@
 
   .ticket-conversation__message {
     max-width: 90%;
+  }
+
+  .ticket-conversation__heading {
+    flex-direction: column;
+  }
+
+  .ticket-conversation__actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .ticket-conversation__composer {

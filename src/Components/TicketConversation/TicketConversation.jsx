@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Button from "../Button/Button";
 import "./TicketConversation.css";
 
 function formatTime(value) {
@@ -24,11 +25,13 @@ export default function TicketConversation({
   onBack,
   onLoadMessages,
   onSendMessage,
+  onUpdateTicketStatus,
 }) {
   const [localMessages, setLocalMessages] = useState(ticket.conversation || []);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(Boolean(onLoadMessages));
   const [sending, setSending] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
   const [error, setError] = useState("");
   const messages = Array.isArray(syncedMessages) ? syncedMessages : localMessages;
 
@@ -81,6 +84,22 @@ export default function TicketConversation({
     }
   };
 
+  const toggleResolved = async () => {
+    if (updatingStatus || !onUpdateTicketStatus) return;
+
+    setUpdatingStatus(true);
+    setError("");
+    try {
+      await onUpdateTicketStatus(ticket.status === "Resolved" ? "Reopen" : "Resolved");
+    } catch (statusError) {
+      setError(statusError.message || "Could not update this ticket.");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const isResolved = ticket.status === "Resolved";
+
   return (
     <section className="ticket-conversation" aria-label={`Ticket #${ticket.id} conversation`}>
       <header className="ticket-conversation__header">
@@ -92,9 +111,19 @@ export default function TicketConversation({
             <h2>#{ticket.id} · {ticket.title}</h2>
             <p>{ticket.category} · {ticket.from} · {ticket.status}</p>
           </div>
-          <span className="ticket-conversation__count">
-            {messages.length} {messages.length === 1 ? "message" : "messages"}
-          </span>
+          <div className="ticket-conversation__actions">
+            <span className="ticket-conversation__count">
+              {messages.length} {messages.length === 1 ? "message" : "messages"}
+            </span>
+            <Button
+              variant={isResolved ? "outline" : "success"}
+              size="sm"
+              onClick={toggleResolved}
+              disabled={updatingStatus}
+            >
+              {updatingStatus ? "Updating…" : isResolved ? "Reopen ticket" : "Mark as resolved"}
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -121,6 +150,11 @@ export default function TicketConversation({
       </div>
 
       {error && <p className="ticket-conversation__error" role="alert">{error}</p>}
+      {isResolved && (
+        <p className="ticket-conversation__resolved">
+          This ticket is resolved. Reopen it to send another reply.
+        </p>
+      )}
       {!onSendMessage && (
         <p className="ticket-conversation__demo">
           Demo mode: replies are shown here only until a backend send handler is connected.
@@ -137,9 +171,9 @@ export default function TicketConversation({
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Write a message…"
           rows={2}
-          disabled={loading || sending}
+          disabled={loading || sending || isResolved}
         />
-        <button type="submit" disabled={loading || sending || !draft.trim()}>
+        <button type="submit" disabled={loading || sending || isResolved || !draft.trim()}>
           {sending ? "Sending…" : "Send"}
         </button>
       </form>

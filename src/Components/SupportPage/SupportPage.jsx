@@ -14,6 +14,7 @@ export default function SupportPage({
   ticketMessages,
   onLoadTicketMessages,
   onSendTicketMessage,
+  onUpdateTicketStatus,
   onOpenTicket,
 }) {
   const [activeTab, setActiveTab] = useState("make");
@@ -47,6 +48,7 @@ export default function SupportPage({
           ticketMessages={ticketMessages}
           onLoadTicketMessages={onLoadTicketMessages}
           onSendTicketMessage={onSendTicketMessage}
+          onUpdateTicketStatus={onUpdateTicketStatus}
           onOpenTicket={onOpenTicket}
         />
       ) : (
