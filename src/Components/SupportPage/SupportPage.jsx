@@ -9,7 +9,13 @@ import "./SupportPage.css";
 const CURRENT_USER = { username: "gooober", email: "alex@goofygoober.co.uk" };
 const URGENT_PHONE = "0777777777";
 
-export default function SupportPage() {
+export default function SupportPage({
+  tickets,
+  ticketMessages,
+  onLoadTicketMessages,
+  onSendTicketMessage,
+  onOpenTicket,
+}) {
   const [activeTab, setActiveTab] = useState("make");
   const [openTickets, setOpenTickets] = useState(2);
   const [submittedTicket, setSubmittedTicket] = useState(null);
@@ -36,7 +42,13 @@ export default function SupportPage() {
       <Tabs tabs={tabs} activeId={activeTab} onChange={handleTabChange} />
 
       {activeTab === "manage" ? (
-        <ManageTickets onOpenTicket={(ticket) => console.log("Open", ticket)} />
+        <ManageTickets
+          tickets={tickets}
+          ticketMessages={ticketMessages}
+          onLoadTicketMessages={onLoadTicketMessages}
+          onSendTicketMessage={onSendTicketMessage}
+          onOpenTicket={onOpenTicket}
+        />
       ) : (
         <div className="support-page__card">
           {submittedTicket ? (

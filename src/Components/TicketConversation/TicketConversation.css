@@ -1,0 +1,171 @@
+.ticket-conversation {
+  display: flex;
+  min-height: 520px;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.ticket-conversation__header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ticket-conversation__back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ticket-conversation__back span {
+  margin-right: 5px;
+  color: var(--text);
+}
+
+.ticket-conversation__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.ticket-conversation__heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ticket-conversation__heading p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ticket-conversation__count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ticket-conversation__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.ticket-conversation__message {
+  align-self: flex-start;
+  max-width: min(78%, 560px);
+  padding: 10px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: #efefe9;
+}
+
+.ticket-conversation__message--customer {
+  align-self: flex-end;
+  border-radius: 12px 12px 3px 12px;
+  background: #3978f6;
+  color: #fff;
+}
+
+.ticket-conversation__message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.ticket-conversation__message-meta time {
+  opacity: 0.75;
+}
+
+.ticket-conversation__message p {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ticket-conversation__state {
+  align-self: center;
+  margin: auto;
+  color: var(--muted);
+}
+
+.ticket-conversation__error,
+.ticket-conversation__demo {
+  margin: 0 20px 10px;
+  font-size: 12px;
+}
+
+.ticket-conversation__error {
+  color: var(--error);
+}
+
+.ticket-conversation__demo {
+  color: var(--muted);
+}
+
+.ticket-conversation__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ticket-conversation__composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+}
+
+.ticket-conversation__composer button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-conversation__composer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 600px) {
+  .ticket-conversation {
+    min-height: 480px;
+  }
+
+  .ticket-conversation__header,
+  .ticket-conversation__thread {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .ticket-conversation__message {
+    max-width: 90%;
+  }
+
+  .ticket-conversation__composer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
