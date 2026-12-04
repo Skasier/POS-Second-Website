@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import Tabs from "../Tabs/Tabs";
 import SupportForm from "../SupportForm/SupportForm";
@@ -5,9 +6,8 @@ import TicketConfirmation from "../TicketConfirmation/TicketConfirmation";
 import ManageTickets from "../ManageTickets/ManageTickets";
 import "./SupportPage.css";
 
-// Replace with your real logged-in user and phone number
-const CURRENT_USER = { username: "gooober", email: "alex@goofygoober.co.uk" };
-const URGENT_PHONE = "0777777777";
+const CURRENT_USER = { username: "Customer", email: "" };
+const URGENT_PHONE = "";
 
 export default function SupportPage({
   tickets,
@@ -16,10 +16,14 @@ export default function SupportPage({
   onSendTicketMessage,
   onUpdateTicketStatus,
   onOpenTicket,
+  onCreateTicket,
 }) {
   const [activeTab, setActiveTab] = useState("make");
-  const [openTickets, setOpenTickets] = useState(2);
   const [submittedTicket, setSubmittedTicket] = useState(null);
+
+  const openTickets = tickets.filter(
+    (ticket) => ticket.status !== "Resolved"
+  ).length;
 
   const tabs = [
     { id: "make", label: "Make a support request" },
@@ -32,7 +36,6 @@ export default function SupportPage({
   };
 
   const handleSubmitted = (ticket) => {
-    setOpenTickets((n) => n + 1);
     setSubmittedTicket(ticket);
   };
 
@@ -62,7 +65,10 @@ export default function SupportPage({
               onManage={() => handleTabChange("manage")}
             />
           ) : (
-            <SupportForm onSubmitted={handleSubmitted} />
+            <SupportForm
+              onSubmitted={handleSubmitted}
+              onCreateTicket={onCreateTicket}
+            />
           )}
         </div>
       )}

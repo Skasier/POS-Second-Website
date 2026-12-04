@@ -1,19 +1,129 @@
-* {
-  box-sizing: border-box;
+
+.ticket-reopen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(32, 39, 53, 0.45);
+  font-family: Inria Sans, sans-serif;
 }
 
-.support-page {
-  min-height: 100vh;
+.ticket-reopen-dialog {
   width: 100%;
-  padding: 27px 54px 28px;
+  max-width: 440px;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   background: #f6f6f8;
   color: #202735;
-  font-family: Inria Sans, sans-serif;
-  text-align: left;
+  box-shadow: 0 8px 30px rgba(32, 39, 53, 0.15);
 }
 
-@media (max-width: 700px) {
-  .support-page {
-    padding: 20px 16px;
+.ticket-reopen-dialog h2 {
+  margin: 0 0 10px;
+  color: #202735;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ticket-reopen-dialog > p {
+  margin: 0 0 20px;
+  color: #667080;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ticket-reopen-dialog label {
+  display: block;
+  margin-bottom: 8px;
+  color: #202735;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ticket-reopen-dialog textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid #d9dce3;
+  border-radius: 4px;
+  background: #fff;
+  color: #202735;
+  font-family: Inria Sans, sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.ticket-reopen-dialog textarea::placeholder {
+  color: #9299a5;
+}
+
+.ticket-reopen-dialog textarea:focus {
+  outline: 2px solid #3978f6;
+  outline-offset: 1px;
+}
+
+.ticket-reopen-dialog__hint {
+  margin: 6px 0 0;
+  color: #667080;
+  text-align: right;
+  font-size: 12px;
+}
+
+.ticket-reopen-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ticket-reopen-dialog__actions button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #d9dce3;
+  border-radius: 4px;
+  background: #fff;
+  color: #202735;
+  font-family: Inria Sans, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ticket-reopen-dialog__actions button:hover {
+  background: #eceef2;
+}
+
+.ticket-reopen-dialog__actions button:last-child {
+  border-color: #3978f6;
+  background: #3978f6;
+  color: #fff;
+}
+
+.ticket-reopen-dialog__actions button:last-child:hover {
+  background: #2865df;
+}
+
+.ticket-reopen-dialog__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+  .ticket-reopen-dialog {
+    padding: 20px;
+  }
+
+  .ticket-reopen-dialog__actions {
+    flex-direction: column-reverse;
+  }
+
+  .ticket-reopen-dialog__actions button {
+    width: 100%;
   }
 }

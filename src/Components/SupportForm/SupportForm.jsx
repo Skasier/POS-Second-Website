@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import FormField from "../FormField/FormField";
 import FileUpload from "../FileUpload/FileUpload";
@@ -10,28 +11,25 @@ const CATEGORIES = ["Hardware", "Software", "Website", "Payments", "Other"];
 
 const EMPTY_FORM = { title: "", category: "", description: "" };
 
-const EXAMPLE_FORM = {
-  title: "Online orders missing",
-  category: "Hardware",
-  description:
-    "Customers can pay on our website but the orders don't appear on the till. It started around 6pm.",
-};
-
-export default function SupportForm({ onSubmitted }) {
-  const [form, setForm] = useState(EXAMPLE_FORM); // use EMPTY_FORM to start blank
+export default function SupportForm({ onSubmitted, onCreateTicket }) {
+  const [form, setForm] = useState(EMPTY_FORM);
   const [files, setFiles] = useState([]);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const update = (field) => (e) => {
-    setForm((f) => ({ ...f, [field]: e.target.value }));
-    setErrors((er) => ({ ...er, [field]: undefined }));
+    setForm((current) => ({ ...current, [field]: e.target.value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const validate = () => {
     const next = {};
+
     if (!form.title.trim()) next.title = "Enter a title.";
     if (!form.category) next.category = "Choose a category.";
     if (!form.description.trim()) next.description = "Describe the problem.";
+
     return next;
   };
 
@@ -39,40 +37,53 @@ export default function SupportForm({ onSubmitted }) {
     setForm(EMPTY_FORM);
     setFiles([]);
     setErrors({});
+    setSubmitError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     const next = validate();
     setErrors(next);
-    if (Object.keys(next).length) return;
+    setSubmitError("");
 
-    const data = new FormData();
-    Object.entries(form).forEach(([key, value]) => data.append(key, value));
-    files.forEach((file) => data.append("attachments", file));
+    if (Object.keys(next).length > 0) return;
 
-    // TODO: replace with your real endpoint
-    // await fetch("/api/tickets", { method: "POST", body: data });
-    console.log("Submitting ticket", Object.fromEntries(data.entries()));
+    if (!onCreateTicket) {
+      setSubmitError("Ticket submission has not been connected yet.");
+      return;
+    }
 
-    // Replace with the id your backend returns
-    const ticket = {
-      id: Math.floor(1000 + Math.random() * 9000),
-      subject: form.title,
-      category: form.category,
-      status: "In progress",
-    };
+    try {
+      setSubmitting(true);
 
-    handleClear();
-    onSubmitted?.(ticket);
+      const ticket = await onCreateTicket({
+        ...form,
+        files,
+      });
+
+      handleClear();
+      onSubmitted?.(ticket);
+    } catch (error) {
+      setSubmitError(error.message || "Could not create your ticket.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <form className="support-form" onSubmit={handleSubmit} noValidate>
       <h2 className="support-form__heading">Make a support request</h2>
+
       <p className="support-form__hint">
         Fields marked <span className="support-form__req">*</span> are required.
       </p>
+
+      {submitError && (
+        <p role="alert" className="support-form__error">
+          {submitError}
+        </p>
+      )}
 
       <div className="support-form__row">
         <FormField
@@ -111,9 +122,9 @@ export default function SupportForm({ onSubmitted }) {
             <option value="" disabled>
               Select a category
             </option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            {CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {category}
               </option>
             ))}
           </select>
@@ -140,17 +151,25 @@ export default function SupportForm({ onSubmitted }) {
 
       <div className="support-form__notice">
         <NoticeBox title="Before you submit">
-          <p>Include the device, any error message and the steps you’ve already tried.</p>
+          <p>
+            Include the device, any error message and the steps you’ve already tried.
+          </p>
           <p>Don’t share passwords, card details or customer data.</p>
         </NoticeBox>
       </div>
 
       <div className="support-form__actions">
-        <Button variant="outline" onClick={handleClear}>
+        <Button
+          variant="outline"
+          type="button"
+          onClick={handleClear}
+          disabled={submitting}
+        >
           Clear
         </Button>
-        <Button variant="primary" type="submit">
-          Submit ticket
+
+        <Button variant="primary" type="submit" disabled={submitting}>
+          {submitting ? "Submitting..." : "Submit ticket"}
         </Button>
       </div>
     </form>

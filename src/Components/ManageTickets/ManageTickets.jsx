@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import SegmentedControl from "../SegmentedControl/SegmentedControl";
 import StatCard from "../StatCard/StatCard";
@@ -45,10 +46,12 @@ export default function ManageTickets({
 
   const changeView = (next) => {
     setView(next);
-    setStatus("all"); // the old status may not exist in the new view
+    setStatus("all");
   };
 
-  const toggleSort = () => setSortDir((d) => (d === "desc" ? "asc" : "desc"));
+  const toggleSort = () => {
+    setSortDir((current) => (current === "desc" ? "asc" : "desc"));
+  };
 
   const openTicket = (ticket) => {
     setSelectedTicket(ticket);
@@ -59,84 +62,143 @@ export default function ManageTickets({
     () =>
       tickets.map((ticket) => {
         const override = ticketStatusOverrides[ticket.id];
+
         if (
           !override ||
-          (ticket.status !== override.baseStatus && ticket.status !== override.status)
+          (ticket.status !== override.baseStatus &&
+            ticket.status !== override.status)
         ) {
           return ticket;
         }
+
         return { ...ticket, status: override.status };
       }),
     [tickets, ticketStatusOverrides]
   );
 
-  const updateTicketStatus = async (ticket, nextStatus) => {
-    const currentStatus = ticketsWithUpdatedStatuses.find((item) => item.id === ticket.id)?.status
-      || ticket.status;
-    await onUpdateTicketStatus?.(ticket, nextStatus);
+  const updateTicketStatus = async (ticket, nextStatus, reason = "") => {
+    const currentStatus =
+      ticketsWithUpdatedStatuses.find((item) => item.id === ticket.id)?.status ||
+      ticket.status;
+
+    // Send the status and reopening reason to App.jsx.
+    await onUpdateTicketStatus?.(ticket, nextStatus, reason);
 
     if (nextStatus === "Resolved" && currentStatus !== "Resolved") {
-      setPreviousTicketStatuses((current) => ({ ...current, [ticket.id]: currentStatus }));
+      setPreviousTicketStatuses((current) => ({
+        ...current,
+        [ticket.id]: currentStatus,
+      }));
     }
+
+    const displayStatus =
+      nextStatus === "Reopen"
+        ? previousTicketStatuses[ticket.id] || "In progress"
+        : nextStatus;
+
     setTicketStatusOverrides((current) => ({
       ...current,
       [ticket.id]: {
         baseStatus: current[ticket.id]?.baseStatus || currentStatus,
-        status: nextStatus,
+        status: displayStatus,
       },
     }));
   };
 
   const selectedTicketStatus = selectedTicket
-    ? ticketsWithUpdatedStatuses.find((ticket) => ticket.id === selectedTicket.id)?.status
-      || selectedTicket.status
+    ? ticketsWithUpdatedStatuses.find(
+        (ticket) => ticket.id === selectedTicket.id
+      )?.status || selectedTicket.status
     : null;
 
-  // Stat cards always count every ticket, not just the filtered ones
-  const resolvedCount = ticketsWithUpdatedStatuses.filter((t) => t.status === "Resolved").length;
-  const awaitingCount = ticketsWithUpdatedStatuses.filter((t) => t.status === "Waiting for you").length;
-  const activeCount = ticketsWithUpdatedStatuses.filter((t) => t.status !== "Resolved").length;
+  const resolvedCount = ticketsWithUpdatedStatuses.filter(
+    (ticket) => ticket.status === "Resolved"
+  ).length;
+
+  const awaitingCount = ticketsWithUpdatedStatuses.filter(
+    (ticket) => ticket.status === "Waiting for you"
+  ).length;
+
+  const activeCount = ticketsWithUpdatedStatuses.filter(
+    (ticket) => ticket.status !== "Resolved"
+  ).length;
 
   const visible = useMemo(() => {
-    const q = search.trim().toLowerCase().replace(/^#/, "");
-    const cutoff = range === "all" ? null : Date.now() - Number(range) * DAY;
+    const query = search.trim().toLowerCase().replace(/^#/, "");
+    const cutoff =
+      range === "all" ? null : Date.now() - Number(range) * DAY;
 
     return ticketsWithUpdatedStatuses
-      .filter((t) => (view === "history" ? t.status === "Resolved" : t.status !== "Resolved"))
-      .filter((t) => status === "all" || t.status === status)
-      .filter((t) => !q || String(t.id).includes(q) || t.title.toLowerCase().includes(q))
-      .filter((t) => cutoff === null || new Date(t.updatedAt).getTime() >= cutoff)
+      .filter((ticket) =>
+        view === "history"
+          ? ticket.status === "Resolved"
+          : ticket.status !== "Resolved"
+      )
+      .filter((ticket) => status === "all" || ticket.status === status)
+      .filter(
+        (ticket) =>
+          !query ||
+          String(ticket.id).includes(query) ||
+          ticket.title.toLowerCase().includes(query)
+      )
+      .filter(
+        (ticket) =>
+          cutoff === null ||
+          new Date(ticket.updatedAt).getTime() >= cutoff
+      )
       .sort((a, b) =>
         sortDir === "desc"
           ? new Date(b.updatedAt) - new Date(a.updatedAt)
           : new Date(a.updatedAt) - new Date(b.updatedAt)
       );
-  }, [ticketsWithUpdatedStatuses, view, status, search, range, sortDir]);
+  }, [
+    ticketsWithUpdatedStatuses,
+    view,
+    status,
+    search,
+    range,
+    sortDir,
+  ]);
 
   return (
     <section className="manage">
       {selectedTicket ? (
         <TicketConversation
           key={selectedTicket.id}
-          ticket={{ ...selectedTicket, status: selectedTicketStatus }}
+          ticket={{
+            ...selectedTicket,
+            status: selectedTicketStatus,
+          }}
           messages={ticketMessages?.[selectedTicket.id]}
           onBack={() => setSelectedTicket(null)}
           onLoadMessages={onLoadTicketMessages}
           onSendMessage={onSendTicketMessage}
-          onUpdateTicketStatus={async (nextStatus) => {
+          onUpdateTicketStatus={async (nextStatus, reason) => {
             const currentStatus = selectedTicketStatus;
-            const restoredStatus = previousTicketStatuses[selectedTicket.id] || "In progress";
+            const restoredStatus =
+              previousTicketStatuses[selectedTicket.id] || "In progress";
+
             await updateTicketStatus(
               { ...selectedTicket, status: currentStatus },
-              nextStatus === "Resolved" ? "Resolved" : restoredStatus
+              nextStatus,
+              reason
             );
+
+            if (nextStatus === "Reopen") {
+              setView("active");
+              setStatus("all");
+            }
           }}
         />
       ) : (
         <>
           <header className="manage__header">
             <h2>Your tickets</h2>
-            <SegmentedControl options={VIEW_OPTIONS} value={view} onChange={changeView} />
+            <SegmentedControl
+              options={VIEW_OPTIONS}
+              value={view}
+              onChange={changeView}
+            />
           </header>
 
           <div className="manage__stats">
